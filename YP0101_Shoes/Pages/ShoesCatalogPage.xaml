@@ -1,0 +1,120 @@
+﻿<Page x:Class="YP0101_Shoes.Pages.ShoesCatalogPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:YP0101_Shoes.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800" Background="White"
+      Title="ShoesCatalogPage">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Image Source="/Images/icon.png" Grid.Column="0" Width="100" Height="60" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,20,0"/>
+
+            <TextBlock Text="Каталог товаров" Grid.Column="1" Style="{StaticResource HeaderText}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20,0"/>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="5,0">
+                <Button x:Name="loginBtn" Content="Войти" Width="85" ToolTip="Войти в  аккаунт" Click="loginBtn_Click"/>
+                <Button x:Name="goToOrdersBtn" Content="Посмотреть заказы" Width="170" ToolTip="Перейти на страницу заказов" Margin="0,0,10,0" Click="goToOrdersBtn_Click"/>
+                <Button x:Name="logoutBtn" Content="Выйти" Width="85" ToolTip="Выйти из аккаунта" Margin="0,0,10,0" Click="logoutBtn_Click"/>
+                <Button x:Name="addProductBtn" Content="+ Добавить" Width="110" ToolTip="Добавить товар" Click="addProductBtn_Click"/>
+            </StackPanel>
+
+            <TextBlock x:Name="userFIOTBl" Grid.Column="3" Margin="10" VerticalAlignment="Center"/>
+        </Grid>
+
+        <Grid x:Name="sortPanel" Grid.Row="1" Margin="20,5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="5,10,20,10" ToolTip="Поиск по названию, описанию, категории, производителю, поставщику.">
+                <TextBlock Text="Поиск:"/>
+                <TextBox x:Name="searchTB" TextChanged="searchTB_TextChanged"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="10" ToolTip="Сортировка по возрастанию/убыванию количества товара на складе">
+                <TextBlock Text="На складе:"/>
+                <ComboBox x:Name="stockQuantityCB" SelectionChanged="stockQuantityCB_SelectionChanged">
+                    <ComboBoxItem Content="Без сортировки"/>
+                    <ComboBoxItem Content="Количество ↑"/>
+                    <ComboBoxItem Content="Количество ↓"/>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Column="4" Margin="10" ToolTip="Фильтрация по поставщику товара">
+                <TextBlock Text="По поставщику:"/>
+                <ComboBox x:Name="supplierCB" DisplayMemberPath="Name" SelectedValuePath="ID" SelectionChanged="manufacturerCB_SelectionChanged"/>
+            </StackPanel>
+        </Grid>
+
+        <ListBox x:Name="shoesList" Grid.Row="2" d:ItemsSource="{d:SampleData ItemCount=5}">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource CardBorder}" MinHeight="260" MinWidth="600" MaxWidth="1200" Margin="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="240"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="170"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Image x:Name="productImage" Source="{Binding ImagePath}" Margin="10" Grid.Column="0" Stretch="Uniform"/>
+
+                            <StackPanel Grid.Column="1" Margin="15">
+                                <WrapPanel Margin="0,5">
+                                    <TextBlock Text="{Binding ProductCategory.Name}" Style="{StaticResource HeaderText}" FontSize="19"/>
+                                    <TextBlock Text=" | " Style="{StaticResource HeaderText}" FontSize="19"/>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource HeaderText}" FontSize="19" TextWrapping="Wrap"/>
+                                </WrapPanel>
+
+                                <TextBlock Text="{Binding Description, StringFormat=Описание товара: {0}}" TextWrapping="Wrap" Margin="0,0,0,5"/>
+                                <TextBlock Text="{Binding Manufacturer.Name, StringFormat=Производитель: {0}}"/>
+                                <TextBlock Text="{Binding Supplier.Name, StringFormat=Поставщик: {0}}"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,7">
+                                    <TextBlock Text="Цена: "/>
+                                    <TextBlock Text="{Binding Price}" Style="{StaticResource OldPriceStyle}"/>
+                                    <TextBlock Text="{Binding FinalPrice, StringFormat={}{0}P}" Foreground="Black" Margin="10,0,0,0"/>
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding Measure, StringFormat=Единица измерения: {0}}"/>
+                                <TextBlock Text="{Binding StockQuantity, StringFormat=Количество на складе: {0}}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Margin="20,10,10,5">
+                                <Button x:Name="editProductBtn" Content="Редактировать" Style="{StaticResource AdminBtn}" Width="140" ToolTip="Редактировать товар" Click="editProductBtn_Click" Loaded="AdminBtn_Loaded"/>
+                                <Button x:Name="delProductBtn" Content="Удалить" Style="{StaticResource AdminBtn}" Margin="0,10" ToolTip="Удалить товар" Click="delProductBtn_Click" Loaded="AdminBtn_Loaded"/>
+
+                                <TextBlock Text="Скидка:" Style="{StaticResource HeaderText}" FontSize="19" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+                                <TextBlock Text="{Binding Discount, StringFormat={}{0}%}" Style="{StaticResource HeaderText}" FontSize="18" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</Page>
