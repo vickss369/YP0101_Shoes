@@ -50,7 +50,7 @@ namespace YP0101_Shoes.Pages
                 addProductBtn.Visibility = Visibility.Collapsed;
 
                 userFIOTBl.Visibility = Visibility.Visible;
-                userFIOTBl.Text = User.currentUser.FirstName + " " + User.currentUser.FirstName + " " + User.currentUser.FatherName;
+                userFIOTBl.Text = User.currentUser.LastName + " " + User.currentUser.FirstName + " " + User.currentUser.FatherName;
 
                 if (User.currentUser.RoleID != 3)
                 {
@@ -144,15 +144,36 @@ namespace YP0101_Shoes.Pages
 
         private void goToOrdersBtn_Click(object sender, RoutedEventArgs e)
         {
-            //NavigationService.Navigate(new OrdersPage());
+            NavigationService.Navigate(new OrdersPage());
         }
 
-        private void editProductBtn_Click(object sender, RoutedEventArgs e)
+        /*private void editProductBtn_Click(object sender, RoutedEventArgs e)
         {
             var btn = sender as Button;
             if (btn == null) return;
 
             Product product = btn.DataContext as Product;
+            if (product == null) return;
+
+            int id = product.ID;
+
+            //объявление нового окна редактирования с передачей ID, изменяемой сущности - товар и режима - редактирование
+            var win = new AdminEditWindow(id, "товары", "редактирование");
+            win.ShowDialog();
+
+            if (win.isChanged)
+                LoadData();
+        }*/
+
+        private void shoesList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (User.currentUser.RoleID != 1)
+            {
+                MessageBox.Show("Вы не обладаете правами для редактирования товара.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            Product product = shoesList.SelectedItem as Product;
             if (product == null) return;
 
             int id = product.ID;
@@ -200,6 +221,8 @@ namespace YP0101_Shoes.Pages
 
                     else
                     {
+                        Core.Context.ProductSize.RemoveRange(Core.Context.ProductSize.Where(ps => ps.ProductID == realProduct.ID).ToList());
+
                         Core.Context.Product.Remove(realProduct);
                         Core.Context.SaveChanges();
 
@@ -219,6 +242,18 @@ namespace YP0101_Shoes.Pages
                 btn.Visibility = Visibility.Collapsed;
             else
                 btn.Visibility = Visibility.Visible;
+        }
+
+        //подключение и использование созданной библиотеки
+        private void testLibraryBtn_Click(object sender, RoutedEventArgs e)
+        {
+            WSUniversalLib.Calculation calculation = new WSUniversalLib.Calculation();
+
+            int result = calculation.GetQuantityForOrder(1, 1, 15, 200, 10);
+            if (result == -1)
+                MessageBox.Show("При расчёте произошла ошибка. Проверьте входные данные.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            else
+                MessageBox.Show("Библиотека успешно подключена и работает!\n\nКоличество товара: 15\nЦена: 3691\nСкидка: 10%\nКатегория: 1\nПоставщик: 1\n\nРезультат расчёта: " + result, "Проверка библиотеки", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

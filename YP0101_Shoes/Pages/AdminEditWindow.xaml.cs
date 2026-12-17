@@ -69,8 +69,8 @@ namespace YP0101_Shoes.Pages
                     var product = Core.Context.Product.FirstOrDefault(p => p.ID == ID);
                     if (product != null)
                     {
-                        idTBl.Text = product.ID.ToString();
-                        articleTB.Text = product.Article;
+                        productIDTBl.Text = product.ID.ToString();
+                        productArticleTB.Text = product.Article;
                         nameTB.Text = product.Name;
                         descriptionTB.Text = product.Description;
                         measureTB.Text = product.Measure;
@@ -85,6 +85,7 @@ namespace YP0101_Shoes.Pages
                         manufacturerTB.Text = product.Manufacturer.Name;
                         categoryCB.SelectedValue = product.CategoryID;
                         sizeRowTB.Text = product.SizeRow.ToString();
+                        stockQuantityTB.Text = product.StockQuantity.ToString();
                     }
                 }
 
@@ -115,7 +116,8 @@ namespace YP0101_Shoes.Pages
                     var order = Core.Context.Order.FirstOrDefault(o => o.ID == ID);
                     if (order != null)
                     {
-                        articleTBl.Text = order.ID.ToString();
+                        orderIDTBl.Text = order.ID.ToString();
+                        orderArticleTB.Text = order.Article;
                         orderDateDP.SelectedDate = order.OrderDate;
                         deliveryDateDP.SelectedDate = order.DeliveryDate;
                         pickupPointTB.Text = order.PickupPoint.Address;
@@ -141,10 +143,10 @@ namespace YP0101_Shoes.Pages
         {
             if (item == "товары")
             {
-                if (string.IsNullOrWhiteSpace(articleTB.Text))
+                if (string.IsNullOrWhiteSpace(productArticleTB.Text))
                 {
                     MessageBox.Show("Введите артикул товара.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                    articleTB.Focus();
+                    productArticleTB.Focus();
                     return;
                 }
 
@@ -190,6 +192,13 @@ namespace YP0101_Shoes.Pages
                     return;
                 }
 
+                if (!int.TryParse(stockQuantityTB.Text, out int stockQuantity) || stockQuantity < 0 || stockQuantity > 100000)
+                {
+                    MessageBox.Show("Введите неотрицательное количество товара.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    stockQuantityTB.Focus();
+                    return;
+                }
+
                 if (string.IsNullOrWhiteSpace(manufacturerTB.Text))
                 {
                     MessageBox.Show("Введите производителя товара.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -218,49 +227,69 @@ namespace YP0101_Shoes.Pages
                     return;
                 }
 
+                var sizes = sizeRowTB.Text.Split(',').Select(s => double.Parse(s.Trim())).Distinct().ToList();
+                var productSizes = Core.Context.Size.Where(s => sizes.Contains(s.Value)).ToList();
+                if (productSizes.Count != sizes.Count)
+                {
+                    MessageBox.Show("Некоторые указанные размеры отсутствуют в базе данных.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    sizeRowTB.Focus();
+                    return;
+                }
+
+                Product product;
                 if (mode == "редактирование")
                 {
-                    var product = Core.Context.Product.FirstOrDefault(p => p.ID == ID);
-                    if (product != null)
-                    {
-                        product.Article = articleTB.Text;
-                        product.Name = nameTB.Text;
-                        product.Description = descriptionTB.Text;
-                        product.Measure = measureTB.Text;
-                        product.Price = price;
-                        product.Discount = discount;
-                        product.ImagePath = imagePathTBl.Text;
-                        product.SupplierID = Convert.ToInt32(supplierCB.SelectedValue);
-                        product.ManufacturerID = prodManufacturer.ID;
-                        product.CategoryID = Convert.ToInt32(categoryCB.SelectedValue);
-                    }
-                    Core.Context.SaveChanges();
-                }
+                    product = Core.Context.Product.FirstOrDefault(p => p.ID == ID);
+                    if (product == null) return;
 
+                    Core.Context.ProductSize.RemoveRange(Core.Context.ProductSize.Where(ps => ps.ProductID == ID).ToList());
+                }
                 else if (mode == "добавление")
                 {
-                    Product product = new Product
-                    {
-                        Article = articleTB.Text,
-                        Name = nameTB.Text,
-                        Description = descriptionTB.Text,
-                        Measure = measureTB.Text,
-                        Price = price,
-                        Discount = discount,
-                        ImagePath = imagePathTBl.Text,
-                        SupplierID = Convert.ToInt32(supplierCB.SelectedValue),
-                        ManufacturerID = prodManufacturer.ID,
-                        CategoryID = Convert.ToInt32(categoryCB.SelectedValue),
-                    };
+                    product = new Product();
                     Core.Context.Product.Add(product);
-                    Core.Context.SaveChanges();
+                }
+                else return;
+
+                product.Article = productArticleTB.Text;
+                product.Name = nameTB.Text;
+                product.Description = descriptionTB.Text;
+                product.Measure = measureTB.Text;
+                product.Price = price;
+                product.Discount = discount;
+                product.ImagePath = imagePathTBl.Text;
+                product.SupplierID = Convert.ToInt32(supplierCB.SelectedValue);
+                product.ManufacturerID = prodManufacturer.ID;
+                product.CategoryID = Convert.ToInt32(categoryCB.SelectedValue);
+                product.SizeRow = sizeRowTB.Text;
+
+                Core.Context.SaveChanges();
+
+                int quantityPerSize = stockQuantity / productSizes.Count;
+                int remainder = stockQuantity % productSizes.Count;
+
+                for (int i = 0; i < productSizes.Count; i++)
+                {
+                    Core.Context.ProductSize.Add(new ProductSize
+                    {
+                        ProductID = product.ID,
+                        SizeID = productSizes[i].ID,
+                        StockQuantity = quantityPerSize + (i < remainder ? 1 : 0)
+                    });
                 }
 
-                else return;
+                Core.Context.SaveChanges();
             }
 
             else if (item == "заказы")
             {
+                if (string.IsNullOrWhiteSpace(orderArticleTB.Text))
+                {
+                    MessageBox.Show("Введите артикул заказа.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    manufacturerTB.Focus();
+                    return;
+                }
+
                 if (!orderDateDP.SelectedDate.HasValue)
                 {
                     MessageBox.Show("Выберите дату заказа.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -300,6 +329,7 @@ namespace YP0101_Shoes.Pages
                     if (order != null)
                     {
                         //изменяем только те поля, которые предусмотрены в интерфейсе согласно заданию, остальные поля в БД nullable
+                        order.Article = orderArticleTB.Text;
                         order.OrderDate = orderDateDP.SelectedDate.Value;
                         order.DeliveryDate = deliveryDateDP.SelectedDate.Value;
                         order.PickupPointID = pickupPoint.ID;
@@ -314,6 +344,7 @@ namespace YP0101_Shoes.Pages
                     //заполняем только те поля, которые предусмотрены в интерфейсе согласно заданию, остальные поля в БД nullable
                     var order = new Order
                     {
+                        Article = orderArticleTB.Text,
                         OrderDate = orderDateDP.SelectedDate.Value,
                         DeliveryDate = deliveryDateDP.SelectedDate.Value,
                         PickupPointID = pickupPoint.ID,

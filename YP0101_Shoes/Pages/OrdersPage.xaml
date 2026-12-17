@@ -5,10 +5,64 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:YP0101_Shoes.Pages"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="450" d:DesignWidth="800" Background="White"
       Title="OrdersPage">
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="backToProductsBtn" Content="Каталог" Grid.Column="0" Width="100" ToolTip="Вернуться в каталог товаров" Click="backToProductsBtn_Click"/>
+            <TextBlock Text="Список заказов" Style="{StaticResource HeaderText}" VerticalAlignment="Center" HorizontalAlignment="Center" Grid.Column="1"/>
+            <Button x:Name="addOrderBtn" Content="+ Добавить" HorizontalAlignment="Right" Width="120" Grid.Column="2" ToolTip="Добавить заказ" Visibility="Collapsed" Click="addOrderBtn_Click"/>
+        </Grid>
         
+        <ListBox x:Name="ordersList" Grid.Row="1" d:ItemsSource="{d:SampleData ItemCount=5}" MouseDoubleClick="ordersList_MouseDoubleClick">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource CardBorder}" Margin="10" Height="200">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="190"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" BorderThickness="0" Background="White" CornerRadius="3" Margin="10,10,5,10">
+                                <StackPanel Margin="20" VerticalAlignment="Top">
+                                    <TextBlock Text="{Binding Article, StringFormat=Артикул заказа: {0}}" Style="{StaticResource HeaderText}" FontSize="20" Margin="0,0,0,8"/>
+                                    <TextBlock Text="{Binding Status.Name}" Margin="0,0,0,7"/>
+                                    <TextBlock Text="{Binding OrderDate, StringFormat=Дата заказа: {0:dd.MM.yyyy}}" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{Binding PickupPoint.Address, StringFormat=Адрес ПВЗ: {0}}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" BorderThickness="1" Background="White" CornerRadius="3" Margin="5,10,10,10">
+                                <StackPanel Margin="12">
+                                    <Button x:Name="delOrderBtn" Content="Удалить" Style="{StaticResource AdminBtn}" Width="140" Margin="0,0,0,25" VerticalAlignment="Top" ToolTip="Удалить заказ" Click="delOrderBtn_Click" Loaded="AdminBtn_Loaded"/>
+                                    
+                                    <TextBlock Text="Дата доставки:" Style="{StaticResource HeaderText}" FontSize="17" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                                    <TextBlock Text="{Binding DeliveryDate, StringFormat={}{0:dd.MM.yyyy}}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </Page>

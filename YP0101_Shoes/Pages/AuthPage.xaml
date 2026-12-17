@@ -11,29 +11,33 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="4*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="1" Style="{StaticResource MainBorder}" MaxWidth="600">
-            <StackPanel Margin="30">
-                <TextBlock Text="Авторизация" Style="{StaticResource HeaderText}" HorizontalAlignment="Center"/>
+        <Border Grid.Column="1" Style="{StaticResource MainBorder}" MaxWidth="700">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Border BorderThickness="1" Background="White" CornerRadius="6" Margin="15">
+                <StackPanel Margin="30">
+                    <TextBlock Text="Авторизация" Style="{StaticResource HeaderText}" HorizontalAlignment="Center"/>
 
-                <StackPanel Margin="15,20,15,5">
-                    <TextBlock Text="Введите логин:"/>
-                    <TextBox x:Name="userLoginTB"/>
-                </StackPanel>
+                    <StackPanel Margin="15,20,15,5">
+                        <TextBlock Text="Введите логин:"/>
+                        <TextBox x:Name="userLoginTB"/>
+                    </StackPanel>
 
-                <StackPanel Margin="15">
-                    <TextBlock Text="Введите пароль:"/>
-                    <PasswordBox x:Name="userPasswordPB"/>
-                </StackPanel>
+                    <StackPanel Margin="15">
+                        <TextBlock Text="Введите пароль:"/>
+                        <PasswordBox x:Name="userPasswordPB"/>
+                    </StackPanel>
 
-                <StackPanel Margin="15">
-                    <Button x:Name="entrBtn" Content="Войти" Margin="0,15,0,10" Click="entrBtn_Click"/>
-                    <Button x:Name="showAsGuestBtn" Content="Просмотр товаров в режиме гостя" Background="Transparent" BorderThickness="0" Click="showAsGuestBtn_Click"/>
+                    <StackPanel Margin="15">
+                        <Button x:Name="entrBtn" Content="Войти" Margin="0,15,0,10" Click="entrBtn_Click"/>
+                        <Button x:Name="showAsGuestBtn" Content="Просмотр товаров в режиме гостя" Background="Transparent" BorderThickness="0" Click="showAsGuestBtn_Click"/>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </Border>
+                </ScrollViewer>
         </Border>
     </Grid>
 </Page>
